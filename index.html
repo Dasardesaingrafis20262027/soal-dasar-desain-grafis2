@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Dasar-Dasar Komputer Grafis - DKV</title>
+    <!-- Tailwind CSS untuk Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel untuk JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#dcfce7 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bounce-in {
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex items-center justify-center p-4">
+    <div id="root" class="w-full max-w-3xl"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Data Kuis Berdasarkan Materi (30 Soal)
+        const quizData = [
+            // BAB 1: PENGERTIAN, UNSUR, PRINSIP, MEDIA (Soal 1 - 10)
+            {
+                id: 1,
+                topic: "Pengertian DKV",
+                difficulty: "mudah",
+                question: "Apa yang dimaksud dengan Desain Komunikasi Visual (DKV) secara sederhana?",
+                options: [
+                    "Ilmu yang mempelajari cara melukis pemandangan di atas kanvas.",
+                    "Cara menyampaikan pesan lewat bahasa gambar/visual agar cepat dipahami.",
+                    "Teknik merakit komputer khusus untuk keperluan grafis tingkat tinggi.",
+                    "Seni menulis cerita pendek yang disertai dengan foto-foto realistis."
+                ],
+                answer: 1,
+                explanation: "Berdasarkan modul, DKV adalah cara 'berbicara lewat gambar' agar pesan cepat dipahami hanya dengan sekali dilihat, tanpa harus membaca kalimat panjang."
+            },
+            {
+                id: 2,
+                topic: "Pengertian DKV",
+                difficulty: "mudah",
+                question: "Papan kayu di pinggir sawah bertuliskan 'Di sini jual gabah kering' yang dilengkapi gambar padi dan tanda panah adalah contoh penerapan DKV karena...",
+                options: [
+                    "Terbuat dari bahan kayu yang alami.",
+                    "Berfungsi sebagai hiasan jalan desa.",
+                    "Menyampaikan informasi/pesan secara cepat lewat teks dan petunjuk visual.",
+                    "Hanya bisa dibaca oleh para petani di area tersebut."
+                ],
+                answer: 2,
+                explanation: "Papan tersebut menyampaikan pesan secepat dan sejelas mungkin lewat apa yang dilihat mata, yang merupakan inti dari DKV."
+            },
+            {
+                id: 3,
+                topic: "Unsur Visual",
+                difficulty: "mudah",
+                question: "Goresan yang menghubungkan dua titik, yang dalam analogi desa seperti batas petak sawah dari pematang, merupakan definisi dari unsur visual...",
+                options: [
+                    "Garis",
+                    "Bentuk",
+                    "Warna",
+                    "Tekstur"
+                ],
+                answer: 0,
+                explanation: "Garis adalah unsur dasar berupa goresan yang menghubungkan dua titik."
+            },
+            {
+                id: 4,
+                topic: "Unsur Visual",
+                difficulty: "sedang",
+                question: "Tulisan nama warung atau kios di depan rumah merupakan contoh penerapan unsur visual DKV yang disebut dengan...",
+                options: [
+                    "Tipografi",
+                    "Bentuk (Shape)",
+                    "Tekstur",
+                    "Keseimbangan"
+                ],
+                answer: 0,
+                explanation: "Tipografi adalah seni memilih dan menata huruf, contohnya penulisan nama warung/kios."
+            },
+            {
+                id: 5,
+                topic: "Prinsip Desain",
+                difficulty: "sedang",
+                question: "Penataan unsur desain yang tidak berat sebelah, diibaratkan seperti bakul dagangan yang diatur di kanan-kiri pikulan supaya nyaman dibawa, merupakan prinsip desain...",
+                options: [
+                    "Kesatuan",
+                    "Irama",
+                    "Keseimbangan",
+                    "Penekanan"
+                ],
+                answer: 2,
+                explanation: "Keseimbangan memastikan elemen visual ditata agar tidak berat sebelah."
+            },
+            {
+                id: 6,
+                topic: "Prinsip Desain (HOTS)",
+                difficulty: "HOTS",
+                question: "Pada sebuah spanduk peringatan di desa, terdapat teks 'AWAS! JEMBATAN RUSAK' yang dibuat dengan ukuran sangat besar dan menggunakan warna merah terang. Prinsip desain apa yang sedang diterapkan pada spanduk tersebut?",
+                options: [
+                    "Irama, agar pembaca merasa nyaman.",
+                    "Penekanan (fokus), agar bagian tersebut paling dulu dilihat pengendara.",
+                    "Kesatuan, agar warna merah menyatu dengan jembatan.",
+                    "Keseimbangan, agar spanduk tidak miring."
+                ],
+                answer: 1,
+                explanation: "Prinsip Penekanan (fokus) membuat bagian tertentu menonjol agar lebih dulu diperhatikan oleh target audiens."
+            },
+            {
+                id: 7,
+                topic: "Prinsip Desain",
+                difficulty: "sedang",
+                question: "Pola anyaman bilik bambu yang berulang rapi dari atas ke bawah adalah contoh nyata di kehidupan desa yang menggambarkan prinsip desain...",
+                options: [
+                    "Irama",
+                    "Penekanan",
+                    "Bentuk",
+                    "Tipografi"
+                ],
+                answer: 0,
+                explanation: "Irama adalah pengulangan unsur yang teratur, seperti pola anyaman bambu."
+            },
+            {
+                id: 8,
+                topic: "Media DKV",
+                difficulty: "mudah",
+                question: "Baliho acara 17 Agustus yang dipasang di gapura desa dan papan nama plang penunjuk jalan termasuk ke dalam kategori media...",
+                options: [
+                    "Media Digital",
+                    "Media Cetak",
+                    "Media Elektronik",
+                    "Media Luar Ruang"
+                ],
+                answer: 3,
+                explanation: "Spanduk, baliho, dan plang jalan ditempatkan di luar ruangan sehingga disebut media luar ruang."
+            },
+            {
+                id: 9,
+                topic: "Media DKV (HOTS)",
+                difficulty: "HOTS",
+                question: "Ketua RT ingin mempromosikan lomba desa. Ia membagikan selembaran kertas ke rumah-rumah warga dan juga mengunggah gambar promosi tersebut di grup WhatsApp desa. Berdasarkan tindakannya, Ketua RT telah menggunakan dua jenis media DKV, yaitu...",
+                options: [
+                    "Media cetak dan media luar ruang",
+                    "Media luar ruang dan media digital",
+                    "Media cetak dan media digital",
+                    "Media interaktif dan media sosial"
+                ],
+                answer: 2,
+                explanation: "Selembaran kertas yang dibagikan adalah media cetak (brosur), sedangkan unggahan di grup WhatsApp adalah media digital."
+            },
+            {
+                id: 10,
+                topic: "Unsur Visual",
+                difficulty: "sedang",
+                question: "Bentuk persegi pada tampah dan bentuk bulat pada caping petani merupakan contoh dari unsur visual...",
+                options: [
+                    "Garis",
+                    "Bentuk",
+                    "Tekstur",
+                    "Irama"
+                ],
+                answer: 1,
+                explanation: "Bentuk adalah bidang yang terbentuk dari garis, seperti bulat pada caping atau persegi."
+            },
+
+            // BAB 2: PROFESI DAN DUNIA KERJA (Soal 11 - 15)
+            {
+                id: 11,
+                topic: "Profesi DKV",
+                difficulty: "mudah",
+                question: "Seorang ahli yang tugas utamanya merancang tampilan visual seperti logo, poster, dan kemasan produk 'Keripik Singkong Bu Sari' disebut...",
+                options: [
+                    "Ilustrator",
+                    "Fotografer Produk",
+                    "Desainer Grafis",
+                    "Layouter"
+                ],
+                answer: 2,
+                explanation: "Desainer grafis bertugas merancang tampilan visual untuk berbagai kebutuhan komersial maupun informasi."
+            },
+            {
+                id: 12,
+                topic: "Profesi DKV",
+                difficulty: "sedang",
+                question: "Seorang pelukis di desa diminta membuat gambar mural di tembok balai desa bertema pertanian dan membuat karakter maskot wisata air terjun. Profesi yang paling sesuai dengan tugas tersebut adalah...",
+                options: [
+                    "Layouter",
+                    "Ilustrator",
+                    "Desainer Grafis",
+                    "Fotografer Produk"
+                ],
+                answer: 1,
+                explanation: "Ilustrator bertugas membuat gambar/lukisan digital atau manual untuk mendukung cerita, buku, atau maskot."
+            },
+            {
+                id: 13,
+                topic: "Profesi DKV (HOTS)",
+                difficulty: "HOTS",
+                question: "Ibu-ibu di warung sering menata dagangannya: minyak di rak atas, beras di bawah, permen dekat kasir, supaya pembeli mudah mencari barang. Di dunia DKV, profesi yang tugasnya mirip menata letak elemen (teks dan gambar) agar rapi di halaman majalah adalah...",
+                options: [
+                    "Layouter (Penata Letak)",
+                    "Desainer Grafis",
+                    "Ilustrator",
+                    "Programmer"
+                ],
+                answer: 0,
+                explanation: "Layouter mengatur posisi teks dan gambar dalam satu halaman agar rapi, seimbang, dan enak dibaca."
+            },
+            {
+                id: 14,
+                topic: "Profesi DKV",
+                difficulty: "mudah",
+                question: "Memotret hasil panen cabai atau kerajinan bambu dari berbagai sudut dengan pencahayaan bagus sebelum dijual ke marketplace adalah tugas utama dari...",
+                options: [
+                    "Ilustrator",
+                    "Fotografer Produk",
+                    "Layouter",
+                    "Video Editor"
+                ],
+                answer: 1,
+                explanation: "Fotografer produk memotret barang dagangan agar terlihat menarik untuk keperluan promosi."
+            },
+            {
+                id: 15,
+                topic: "Dunia Kerja",
+                difficulty: "sedang",
+                question: "Manakah pernyataan yang BENAR mengenai peluang kerja lulusan DKV berdasarkan materi?",
+                options: [
+                    "Lulusan DKV hanya bisa bekerja jika merantau ke kota-kota besar.",
+                    "Pekerjaan DKV hanya sebatas mendesain spanduk di percetakan.",
+                    "Wirausaha mandiri (freelance) bisa dilakukan dari desa asalkan ada laptop dan internet.",
+                    "UMKM dan BUMDes di desa tidak membutuhkan jasa desain komunikasi visual."
+                ],
+                answer: 2,
+                explanation: "Peluang kerja DKV bisa dilakukan secara daring (online) sebagai freelancer dari mana saja, bahkan untuk membantu UMKM desa."
+            },
+
+            // BAB 3: PERAN PERANGKAT LUNAK (Soal 16 - 19)
+            {
+                id: 16,
+                topic: "Perangkat Lunak Desain",
+                difficulty: "sedang",
+                question: "Dalam modul, perangkat lunak desain (software) diibaratkan sebagai traktor modern bagi petani. Apa makna analogi tersebut?",
+                options: [
+                    "Software membuat pekerjaan menjadi jauh lebih lambat tetapi hasilnya artistik.",
+                    "Software mempercepat pekerjaan, hasilnya presisi, dan kesalahan mudah diperbaiki.",
+                    "Software hanya bisa digunakan di lahan yang luas atau perusahaan besar.",
+                    "Software menggantikan peran ide manusia sepenuhnya."
+                ],
+                answer: 1,
+                explanation: "Seperti traktor, software mempercepat kerja, membuat hasil presisi, dan revisi lebih mudah dibanding cara manual."
+            },
+            {
+                id: 17,
+                topic: "Perangkat Lunak Desain",
+                difficulty: "mudah",
+                question: "Salah satu keuntungan bekerja menggunakan software desain dibandingkan menggambar secara manual adalah...",
+                options: [
+                    "Jika ada warna yang salah, harus digambar ulang dari awal pada kertas baru.",
+                    "File desain lebih mudah basah dan rusak dibanding kertas.",
+                    "Mempermudah revisi atau perbaikan warna/ukuran kapan saja tanpa mengulang dari nol.",
+                    "Hanya bisa dicetak sebanyak satu kali saja."
+                ],
+                answer: 2,
+                explanation: "Keunggulan utama digital adalah kemudahan revisi/perbaikan tanpa harus merusak bahan asli atau mengulang dari awal."
+            },
+            {
+                id: 18,
+                topic: "Perangkat Lunak Desain (HOTS)",
+                difficulty: "HOTS",
+                question: "Setelah desain kemasan selesai, BUMDes meminta desainer untuk mengganti teks harga dari Rp15.000 menjadi Rp17.000. Desainer tidak perlu mencetak ulang semuanya, melainkan cukup mengganti teks di komputernya. Hal ini menunjukkan peran software dalam hal...",
+                options: [
+                    "Menjaga presisi dan kerapian garis.",
+                    "Mempermudah revisi/perbaikan.",
+                    "Mendukung reproduksi cetak jumlah banyak.",
+                    "Mengubah gambar manual menjadi digital."
+                ],
+                answer: 1,
+                explanation: "Kemudahan mengganti bagian tertentu (seperti harga) tanpa mengganggu elemen lain adalah bentuk nyata dari kemudahan revisi."
+            },
+            {
+                id: 19,
+                topic: "Alur Kerja DKV",
+                difficulty: "sedang",
+                question: "Langkah pertama yang harus dilakukan desainer saat membuat label kemasan produk UMKM sebelum membuka software desain adalah...",
+                options: [
+                    "Menyimpan file langsung ke tempat percetakan.",
+                    "Melakukan revisi warna.",
+                    "Menentukan ide dan informasi yang perlu ada di label (nama produk, komposisi, dll).",
+                    "Memilih bentuk kurva pada software vector."
+                ],
+                answer: 2,
+                explanation: "Ide dan informasi dasar harus ditentukan sebelum mulai bekerja di lembar kerja perangkat lunak desain."
+            },
+
+            // BAB 4: BITMAP & VECTOR (Soal 20 - 30)
+            {
+                id: 20,
+                topic: "Bitmap/Vector",
+                difficulty: "mudah",
+                question: "Gambar yang tersusun dari titik-titik kecil berwarna yang diatur berjajar rapat (pixel) disebut gambar...",
+                options: [
+                    "Vector",
+                    "Matematis",
+                    "Bitmap (Raster)",
+                    "Kurva"
+                ],
+                answer: 2,
+                explanation: "Bitmap/Raster adalah gambar yang tersusun dari kumpulan titik warna yang disebut pixel."
+            },
+            {
+                id: 21,
+                topic: "Bitmap/Vector",
+                difficulty: "sedang",
+                question: "Analogi melihat tampah berisi ratusan butir beras dari jarak sangat dekat digunakan untuk menjelaskan...",
+                options: [
+                    "Kualitas gambar vector yang selalu tajam.",
+                    "Proses kerja software desain yang cepat.",
+                    "Gambar bitmap yang terlihat pecah/kotak-kotak jika diperbesar (di-zoom).",
+                    "Unsur tekstur pada desain cetak."
+                ],
+                answer: 2,
+                explanation: "Analogi butiran beras yang terlihat jelas saat didekati menggambarkan titik-titik pixel pada bitmap yang pecah saat diperbesar."
+            },
+            {
+                id: 22,
+                topic: "Bitmap/Vector",
+                difficulty: "sedang",
+                question: "Gambar vector dibentuk oleh komputer tidak menggunakan pixel, melainkan menggunakan...",
+                options: [
+                    "Titik cahaya pada layar monitor.",
+                    "Garis, kurva, dan bentuk matematis berdasarkan titik acuan (node).",
+                    "Gabungan foto-foto realistis yang di-scan.",
+                    "Kumpulan warna-warna dasar."
+                ],
+                answer: 1,
+                explanation: "Vector dihitung secara matematis menggunakan node/anchor point yang membentuk garis dan kurva."
+            },
+            {
+                id: 23,
+                topic: "Bitmap/Vector (HOTS)",
+                difficulty: "HOTS",
+                question: "Mengapa gambar batas sawah yang dibentuk dari patok kayu dan rentangan tali dianalogikan sebagai gambar vector?",
+                options: [
+                    "Karena harganya murah dan mudah dibuat.",
+                    "Karena tali selalu memiliki warna yang realistis seperti foto.",
+                    "Karena jika luas sawah (ukuran gambar) diperbesar atau diperkecil, garis tersebut tetap lurus, tajam dan tidak pecah.",
+                    "Karena hanya ketua desa yang boleh membuatnya."
+                ],
+                answer: 2,
+                explanation: "Gambar vector, seperti tali lurus antar patok, selalu menyesuaikan perhitungan matematisnya sehingga tidak akan pecah walau ukurannya diubah."
+            },
+            {
+                id: 24,
+                topic: "Contoh Software",
+                difficulty: "mudah",
+                question: "Di bawah ini, manakah yang merupakan contoh software berbasis bitmap (raster)?",
+                options: [
+                    "CorelDRAW dan Adobe Illustrator",
+                    "Adobe Photoshop dan GIMP",
+                    "Inkscape dan CorelDRAW",
+                    "Microsoft Word dan Excel"
+                ],
+                answer: 1,
+                explanation: "Photoshop dan GIMP adalah software andalan untuk mengolah gambar berbasis pixel (bitmap) seperti foto."
+            },
+            {
+                id: 25,
+                topic: "Contoh Software",
+                difficulty: "mudah",
+                question: "Aplikasi desain berbasis vector yang sifatnya gratis (open source) dan dapat digunakan oleh pemuda desa tanpa harus membeli lisensi mahal adalah...",
+                options: [
+                    "Adobe Illustrator",
+                    "CorelDRAW",
+                    "Adobe Photoshop",
+                    "Inkscape"
+                ],
+                answer: 3,
+                explanation: "Inkscape adalah perangkat lunak pengolah vector yang sepenuhnya gratis (open source)."
+            },
+            {
+                id: 26,
+                topic: "Format File",
+                difficulty: "sedang",
+                question: "Format file manakah yang dihasilkan oleh perangkat lunak berbasis vector?",
+                options: [
+                    "JPG, PNG, dan BMP",
+                    "AI, CDR, dan SVG",
+                    "MP3 dan MP4",
+                    "TIFF dan GIF"
+                ],
+                answer: 1,
+                explanation: "AI (Illustrator), CDR (Corel), dan SVG adalah format file standar untuk menyimpan gambar vector."
+            },
+            {
+                id: 27,
+                topic: "Penerapan Software (HOTS)",
+                difficulty: "HOTS",
+                question: "Panitia desa ingin membuat baliho yang menampilkan FOTO ASLI warga bergotong royong dengan detail cahaya yang realistis. Jenis perangkat lunak apa yang tepat mereka gunakan?",
+                options: [
+                    "Perangkat lunak vector seperti CorelDRAW",
+                    "Perangkat lunak vector seperti Inkscape",
+                    "Perangkat lunak bitmap (raster) seperti Adobe Photoshop",
+                    "Perangkat lunak pengetikan seperti Microsoft Word"
+                ],
+                answer: 2,
+                explanation: "Untuk mengolah foto hasil kamera dengan detail realistis, software bitmap (seperti Photoshop) adalah pilihan yang tepat."
+            },
+            {
+                id: 28,
+                topic: "Penerapan Software (HOTS)",
+                difficulty: "HOTS",
+                question: "BUMDes ingin membuat LOGO desa. Logo ini akan dicetak kecil di label botol minuman, dan juga dicetak sangat besar di spanduk selamat datang di gerbang desa. Format desain apa yang WAJIB dipilih agar logo tidak buram saat dicetak besar?",
+                options: [
+                    "Vector, agar bisa diperbesar tanpa batas tanpa pecah.",
+                    "Bitmap, karena warna logo akan terlihat sangat realistis seperti foto.",
+                    "JPG resolusi rendah, agar ukuran file kecil dikirim via WhatsApp.",
+                    "GIF, agar logo tersebut bisa bergerak di spanduk."
+                ],
+                answer: 0,
+                explanation: "Vector adalah satu-satunya format yang menjamin gambar (seperti logo) tidak kehilangan kualitas atau pecah meskipun diperbesar secara ekstrem."
+            },
+            {
+                id: 29,
+                topic: "Karakteristik File",
+                difficulty: "sedang",
+                question: "Kelemahan utama dari gambar berbasis vector jika dibandingkan dengan bitmap adalah...",
+                options: [
+                    "Ukuran filenya jauh lebih besar sehingga komputer menjadi lambat.",
+                    "Gambarnya selalu kotak-kotak saat pertama kali dibuat.",
+                    "Hanya bisa menggunakan warna hitam putih.",
+                    "Kurang cocok untuk membuat gambar dengan detail dan gradasi warna serealistis foto."
+                ],
+                answer: 3,
+                explanation: "Karena berbasis perhitungan matematis flat, vector sulit meniru gradasi kompleks dunia nyata seperti yang ditangkap oleh kamera foto (bitmap)."
+            },
+            {
+                id: 30,
+                topic: "Penerapan Kasus (HOTS)",
+                difficulty: "HOTS",
+                question: "Andi, siswa SMKN 14 Garut, mendapat tugas ganda: (1) Mengedit kecerahan foto produk sepatu kulit pamannya, dan (2) Membuat desain huruf tipografi untuk stiker bonus pembelian. Kombinasi software apa yang paling ideal untuk Andi gunakan berturut-turut?",
+                options: [
+                    "GIMP (untuk foto) dan Adobe Illustrator (untuk tipografi)",
+                    "CorelDRAW (untuk foto) dan CorelDRAW (untuk tipografi)",
+                    "Inkscape (untuk foto) dan Adobe Photoshop (untuk tipografi)",
+                    "Adobe Illustrator (untuk keduanya karena paling mahal)"
+                ],
+                answer: 0,
+                explanation: "GIMP adalah software bitmap gratis untuk mengolah foto realistis, sedangkan Illustrator (atau Inkscape/Corel) adalah software vector terbaik untuk tipografi/stiker."
+            }
+        ];
+
+        // Komponen Utama Kuis
+        function QuizApp() {
+            const [gameState, setGameState] = useState('start'); // start, playing, result
+            const [playerName, setPlayerName] = useState('');
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [score, setScore] = useState(0);
+            const [correctCount, setCorrectCount] = useState(0);
+            const [incorrectCount, setIncorrectCount] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [isAnswered, setIsAnswered] = useState(false);
+            const [topicsToReview, setTopicsToReview] = useState(new Set());
+
+            const handleStart = (e) => {
+                e.preventDefault();
+                if (playerName.trim() !== '') {
+                    setGameState('playing');
+                }
+            };
+
+            const handleAnswer = (optionIndex) => {
+                if (isAnswered) return;
+                
+                setSelectedAnswer(optionIndex);
+                setIsAnswered(true);
+
+                const currentQ = quizData[currentQuestion];
+                if (optionIndex === currentQ.answer) {
+                    setScore(prev => prev + 10);
+                    setCorrectCount(prev => prev + 1);
+                } else {
+                    setIncorrectCount(prev => prev + 1);
+                    // Tambahkan topik yang salah ke set untuk direview
+                    setTopicsToReview(prev => new Set(prev).add(currentQ.topic));
+                }
+            };
+
+            const nextQuestion = () => {
+                if (currentQuestion < quizData.length - 1) {
+                    setCurrentQuestion(prev => prev + 1);
+                    setSelectedAnswer(null);
+                    setIsAnswered(false);
+                } else {
+                    setGameState('result');
+                }
+            };
+
+            const resetQuiz = () => {
+                setGameState('start');
+                setPlayerName('');
+                setCurrentQuestion(0);
+                setScore(0);
+                setCorrectCount(0);
+                setIncorrectCount(0);
+                setSelectedAnswer(null);
+                setIsAnswered(false);
+                setTopicsToReview(new Set());
+            };
+
+            const getPredicate = (percentage) => {
+                if (percentage >= 90) return { text: "Sangat Baik", color: "text-green-600" };
+                if (percentage >= 80) return { text: "Baik", color: "text-blue-600" };
+                if (percentage >= 70) return { text: "Cukup", color: "text-yellow-600" };
+                return { text: "Perlu Belajar Lagi", color: "text-red-600" };
+            };
+
+            // SCREEN: START
+            if (gameState === 'start') {
+                return (
+                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden fade-in border border-green-100">
+                        <div className="bg-green-600 p-8 text-center text-white">
+                            <h1 className="text-3xl font-bold mb-2">🎨 KUIS DASAR-DASAR KOMPUTER GRAFIS</h1>
+                            <h2 className="text-xl opacity-90">Pengenalan Desain Komunikasi Visual (DKV)</h2>
+                            <p className="mt-2 font-medium bg-green-700 inline-block px-4 py-1 rounded-full text-sm">SMK Negeri 14 Garut</p>
+                        </div>
+                        <div className="p-8">
+                            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-r-lg">
+                                <h3 className="font-bold text-blue-800 mb-1"><i className="fas fa-info-circle mr-2"></i>Instruksi:</h3>
+                                <p className="text-blue-700 text-sm">
+                                    Jawab setiap pertanyaan dengan teliti. Pilih jawaban A, B, C, atau D. Setelah menjawab, kamu akan mendapatkan pembahasan dan penambahan skor secara langsung.
+                                </p>
+                                <ul className="text-sm mt-2 text-blue-700 space-y-1">
+                                    <li><i className="fas fa-check-circle mr-2 text-green-500"></i> Total 30 Soal (Mudah, Sedang, HOTS)</li>
+                                    <li><i className="fas fa-star mr-2 text-yellow-500"></i> 1 Jawaban Benar = 10 Poin</li>
+                                </ul>
+                            </div>
+                            
+                            <form onSubmit={handleStart} className="space-y-4">
+                                <div>
+                                    <label className="block text-gray-700 font-bold mb-2">Masukkan Nama Kamu:</label>
+                                    <input 
+                                        type="text" 
+                                        value={playerName}
+                                        onChange={(e) => setPlayerName(e.target.value)}
+                                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                                        placeholder="Ketik nama lengkapmu di sini..."
+                                        required
+                                    />
+                                </div>
+                                <button 
+                                    type="submit" 
+                                    className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-lg hover:shadow-xl flex items-center justify-center"
+                                >
+                                    Mulai Bermain <i className="fas fa-play ml-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                );
+            }
+
+            // SCREEN: PLAYING
+            if (gameState === 'playing') {
+                const currentQ = quizData[currentQuestion];
+                const progress = ((currentQuestion) / quizData.length) * 100;
+                const optionLetters = ['A', 'B', 'C', 'D'];
+
+                return (
+                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden fade-in border border-gray-100 flex flex-col h-full md:h-auto">
+                        
+                        {/* Header Kuis */}
+                        <div className="bg-white border-b p-4 flex justify-between items-center sticky top-0 z-10 shadow-sm">
+                            <div className="font-bold text-gray-700">
+                                Halo, <span className="text-green-600">{playerName}</span>!
+                            </div>
+                            <div className="bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full font-bold shadow-sm flex items-center">
+                                <i className="fas fa-trophy mr-2 text-yellow-500"></i> Skor: {score}
+                            </div>
+                        </div>
+
+                        {/* Progress Bar */}
+                        <div className="w-full bg-gray-200 h-2">
+                            <div className="bg-green-500 h-2 transition-all duration-300" style={{ width: `${progress}%` }}></div>
+                        </div>
+
+                        <div className="p-6 md:p-8 flex-grow">
+                            <div className="flex justify-between items-end mb-4">
+                                <span className="text-sm font-bold text-gray-400">Pertanyaan {currentQuestion + 1} dari {quizData.length}</span>
+                                <span className={`text-xs font-bold px-2 py-1 rounded ${
+                                    currentQ.difficulty === 'mudah' ? 'bg-blue-100 text-blue-700' : 
+                                    currentQ.difficulty === 'sedang' ? 'bg-purple-100 text-purple-700' : 'bg-red-100 text-red-700'
+                                }`}>
+                                    Tingkat: {currentQ.difficulty.toUpperCase()}
+                                </span>
+                            </div>
+                            
+                            <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                                {currentQ.question}
+                            </h2>
+
+                            <div className="space-y-3">
+                                {currentQ.options.map((option, index) => {
+                                    
+                                    // Logika pewarnaan tombol setelah dijawab
+                                    let btnStyle = "bg-white border-2 border-gray-200 text-gray-700 hover:border-green-400 hover:bg-green-50";
+                                    let icon = "";
+                                    
+                                    if (isAnswered) {
+                                        if (index === currentQ.answer) {
+                                            btnStyle = "bg-green-100 border-2 border-green-500 text-green-800 font-bold z-10";
+                                            icon = <i className="fas fa-check-circle text-green-500 float-right mt-1 text-xl"></i>;
+                                        } else if (index === selectedAnswer) {
+                                            btnStyle = "bg-red-100 border-2 border-red-500 text-red-800 opacity-70";
+                                            icon = <i className="fas fa-times-circle text-red-500 float-right mt-1 text-xl"></i>;
+                                        } else {
+                                            btnStyle = "bg-gray-50 border-2 border-gray-200 text-gray-400 opacity-50";
+                                        }
+                                    }
+
+                                    return (
+                                        <button 
+                                            key={index}
+                                            onClick={() => handleAnswer(index)}
+                                            disabled={isAnswered}
+                                            className={`w-full text-left p-4 rounded-xl transition-all duration-200 flex items-start group ${btnStyle}`}
+                                        >
+                                            <span className={`inline-flex items-center justify-center w-8 h-8 rounded-lg font-bold mr-3 shrink-0 ${isAnswered && index === currentQ.answer ? 'bg-green-500 text-white' : 'bg-gray-100 text-gray-600 group-hover:bg-green-500 group-hover:text-white'}`}>
+                                                {optionLetters[index]}
+                                            </span>
+                                            <span className="flex-grow pt-1">{option}</span>
+                                            {icon}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Kotak Penjelasan Muncul Setelah Menjawab */}
+                            {isAnswered && (
+                                <div className="mt-6 bounce-in">
+                                    <div className={`p-5 rounded-xl ${selectedAnswer === currentQ.answer ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                                        <h3 className={`font-bold mb-2 flex items-center text-lg ${selectedAnswer === currentQ.answer ? 'text-green-700' : 'text-red-700'}`}>
+                                            {selectedAnswer === currentQ.answer ? 
+                                                <><i className="fas fa-check-circle mr-2"></i> Benar! (+10 Poin)</> : 
+                                                <><i className="fas fa-times-circle mr-2"></i> Ups, Salah!</>
+                                            }
+                                        </h3>
+                                        <p className="text-gray-700 text-sm leading-relaxed">
+                                            <strong>Pembahasan:</strong><br/>
+                                            {currentQ.explanation}
+                                        </p>
+                                    </div>
+                                    <button 
+                                        onClick={nextQuestion}
+                                        className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-xl shadow-md transition-colors flex items-center justify-center text-lg"
+                                    >
+                                        {currentQuestion < quizData.length - 1 ? 'Lanjut ke Soal Berikutnya' : 'Lihat Hasil Akhir'} <i className="fas fa-arrow-right ml-2"></i>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+
+            // SCREEN: RESULT
+            if (gameState === 'result') {
+                const percentage = Math.round((score / 300) * 100);
+                const predicate = getPredicate(percentage);
+
+                return (
+                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden fade-in border border-gray-100">
+                        <div className="bg-gradient-to-r from-blue-600 to-green-600 p-8 text-center text-white">
+                            <div className="text-6xl mb-4 bounce-in">🏆</div>
+                            <h1 className="text-3xl font-bold mb-2">HASIL KUIS</h1>
+                            <p className="text-lg opacity-90">Kerja bagus, {playerName}!</p>
+                        </div>
+                        
+                        <div className="p-8">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-center">
+                                <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                                    <p className="text-sm text-gray-500 font-bold mb-1">Total Skor</p>
+                                    <p className="text-3xl font-black text-gray-800">{score}<span className="text-lg text-gray-400">/300</span></p>
+                                </div>
+                                <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                                    <p className="text-sm text-gray-500 font-bold mb-1">Persentase</p>
+                                    <p className={`text-3xl font-black ${predicate.color}`}>{percentage}%</p>
+                                </div>
+                                <div className="bg-green-50 p-4 rounded-xl border border-green-100">
+                                    <p className="text-sm text-green-600 font-bold mb-1">Benar</p>
+                                    <p className="text-3xl font-black text-green-700">{correctCount}</p>
+                                </div>
+                                <div className="bg-red-50 p-4 rounded-xl border border-red-100">
+                                    <p className="text-sm text-red-600 font-bold mb-1">Salah</p>
+                                    <p className="text-3xl font-black text-red-700">{incorrectCount}</p>
+                                </div>
+                            </div>
+
+                            <div className="text-center mb-8 border-b pb-8">
+                                <h2 className="text-gray-500 font-bold mb-2 text-sm uppercase tracking-wide">Predikat Pencapaian</h2>
+                                <p className={`text-3xl font-black uppercase tracking-wider ${predicate.color}`}>
+                                    "{predicate.text}"
+                                </p>
+                            </div>
+
+                            {topicsToReview.size > 0 && (
+                                <div className="mb-8">
+                                    <h3 className="font-bold text-gray-700 mb-3 flex items-center">
+                                        <i className="fas fa-book-open text-blue-500 mr-2"></i> Materi yang Perlu Dipelajari Kembali:
+                                    </h3>
+                                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                        {[...topicsToReview].map((topic, index) => (
+                                            <li key={index} className="bg-yellow-50 text-yellow-800 px-4 py-2 rounded-lg text-sm flex items-start border border-yellow-100">
+                                                <i className="fas fa-exclamation-triangle mt-1 mr-2 text-yellow-500"></i> {topic}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
+                            <div className="bg-blue-50 rounded-xl p-5 mb-8 text-center border border-blue-100">
+                                <p className="text-blue-800 italic font-medium">
+                                    "Setiap ahli desain dulunya adalah seorang pemula. Tetap semangat mengasah kreativitasmu, masa depan cerah menanti anak SMK yang pantang menyerah!"
+                                </p>
+                            </div>
+
+                            <button 
+                                onClick={resetQuiz}
+                                className="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-4 px-4 rounded-xl transition-colors shadow-md flex items-center justify-center"
+                            >
+                                <i className="fas fa-redo-alt mr-2"></i> Coba Kuis Lagi
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+        }
+
+        // Render aplikasi ke dalam root
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuizApp />);
+    </script>
+</body>
+</html>
